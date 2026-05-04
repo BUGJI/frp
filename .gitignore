@@ -1,37 +1,15 @@
-# Compiled Object files, Static and Dynamic libs (Shared Objects)
+```
+# Compiled and build artifacts
 *.o
-*.a
-*.so
-
-# Folders
-_obj
-_test
-
-*.exe
-*.test
-*.prof
-
-# Self
-bin/
-packages/
-release/
-test/bin/
+*.obj
+*.out
+# Dependencies
 vendor/
-lastversion/
-.cache/
-dist/
-.idea/
-.vscode/
-.autogen_ssh_key
-client.crt
-client.key
-
-node_modules/
-
-# Cache
-*.swp
-
-# AI
-.claude/
-.sisyphus/
-.superpowers/
+# Logs and temp files
+*.log
+*.tmp
+# Environment
+.env
+.env.local
+.env.*
+```
