@@ -67,6 +67,10 @@ type ServerConfig struct {
 	// value is "", a default page will be displayed.
 	Custom404Page string `json:"custom404Page,omitempty"`
 
+	// EndpointPort specifies the port that the server listens for endpoint proxy requests.
+	// If this value is 0, the server will not listen for endpoint requests.
+	EndpointPort int `json:"endpointPort,omitempty"`
+
 	SSHTunnelGateway SSHTunnelGateway `json:"sshTunnelGateway,omitempty"`
 
 	WebServer WebServerConfig `json:"webServer,omitempty"`

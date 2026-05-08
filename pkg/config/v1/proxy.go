@@ -116,6 +116,15 @@ func (c DomainConfig) Clone() DomainConfig {
 	return out
 }
 
+type EndpointConfig struct {
+	// SubEndpoint specifies the path prefix for this endpoint (e.g., /ollama1)
+	SubEndpoint string `json:"subEndpoint,omitempty"`
+}
+
+func (c EndpointConfig) Clone() EndpointConfig {
+	return c
+}
+
 type ProxyBaseConfig struct {
 	Name string `json:"name"`
 	Type string `json:"type"`
@@ -228,25 +237,27 @@ type ProxyConfigurer interface {
 type ProxyType string
 
 const (
-	ProxyTypeTCP    ProxyType = "tcp"
-	ProxyTypeUDP    ProxyType = "udp"
-	ProxyTypeTCPMUX ProxyType = "tcpmux"
-	ProxyTypeHTTP   ProxyType = "http"
-	ProxyTypeHTTPS  ProxyType = "https"
-	ProxyTypeSTCP   ProxyType = "stcp"
-	ProxyTypeXTCP   ProxyType = "xtcp"
-	ProxyTypeSUDP   ProxyType = "sudp"
+	ProxyTypeTCP     ProxyType = "tcp"
+	ProxyTypeUDP     ProxyType = "udp"
+	ProxyTypeTCPMUX  ProxyType = "tcpmux"
+	ProxyTypeHTTP    ProxyType = "http"
+	ProxyTypeHTTPS   ProxyType = "https"
+	ProxyTypeSTCP    ProxyType = "stcp"
+	ProxyTypeXTCP    ProxyType = "xtcp"
+	ProxyTypeSUDP    ProxyType = "sudp"
+	ProxyTypeENDPOINT ProxyType = "endpoint"
 )
 
 var proxyConfigTypeMap = map[ProxyType]reflect.Type{
-	ProxyTypeTCP:    reflect.TypeFor[TCPProxyConfig](),
-	ProxyTypeUDP:    reflect.TypeFor[UDPProxyConfig](),
-	ProxyTypeHTTP:   reflect.TypeFor[HTTPProxyConfig](),
-	ProxyTypeHTTPS:  reflect.TypeFor[HTTPSProxyConfig](),
-	ProxyTypeTCPMUX: reflect.TypeFor[TCPMuxProxyConfig](),
-	ProxyTypeSTCP:   reflect.TypeFor[STCPProxyConfig](),
-	ProxyTypeXTCP:   reflect.TypeFor[XTCPProxyConfig](),
-	ProxyTypeSUDP:   reflect.TypeFor[SUDPProxyConfig](),
+	ProxyTypeTCP:     reflect.TypeFor[TCPProxyConfig](),
+	ProxyTypeUDP:     reflect.TypeFor[UDPProxyConfig](),
+	ProxyTypeHTTP:    reflect.TypeFor[HTTPProxyConfig](),
+	ProxyTypeHTTPS:   reflect.TypeFor[HTTPSProxyConfig](),
+	ProxyTypeTCPMUX:  reflect.TypeFor[TCPMuxProxyConfig](),
+	ProxyTypeSTCP:    reflect.TypeFor[STCPProxyConfig](),
+	ProxyTypeXTCP:    reflect.TypeFor[XTCPProxyConfig](),
+	ProxyTypeSUDP:    reflect.TypeFor[SUDPProxyConfig](),
+	ProxyTypeENDPOINT: reflect.TypeFor[EndpointProxyConfig](),
 }
 
 func NewProxyConfigurerByType(proxyType ProxyType) ProxyConfigurer {
@@ -530,5 +541,36 @@ func (c *SUDPProxyConfig) Clone() ProxyConfigurer {
 	out := *c
 	out.ProxyBaseConfig = c.ProxyBaseConfig.Clone()
 	out.AllowUsers = slices.Clone(c.AllowUsers)
+	return &out
+}
+
+var _ ProxyConfigurer = &EndpointProxyConfig{}
+
+type EndpointProxyConfig struct {
+	ProxyBaseConfig
+	EndpointConfig
+
+	// RemotePort specifies the port on the server side to bind (e.g., 8080)
+	RemotePort int `json:"remotePort,omitempty"`
+}
+
+func (c *EndpointProxyConfig) MarshalToMsg(m *msg.NewProxy) {
+	c.ProxyBaseConfig.MarshalToMsg(m)
+
+	m.RemotePort = c.RemotePort
+	m.SubEndpoint = c.SubEndpoint
+}
+
+func (c *EndpointProxyConfig) UnmarshalFromMsg(m *msg.NewProxy) {
+	c.ProxyBaseConfig.UnmarshalFromMsg(m)
+
+	c.RemotePort = m.RemotePort
+	c.SubEndpoint = m.SubEndpoint
+}
+
+func (c *EndpointProxyConfig) Clone() ProxyConfigurer {
+	out := *c
+	out.ProxyBaseConfig = c.ProxyBaseConfig.Clone()
+	out.EndpointConfig = c.EndpointConfig.Clone()
 	return &out
 }

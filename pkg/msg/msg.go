@@ -125,6 +125,9 @@ type NewProxy struct {
 	ResponseHeaders   map[string]string `json:"response_headers,omitempty"`
 	RouteByHTTPUser   string            `json:"route_by_http_user,omitempty"`
 
+	// endpoint proxy only
+	SubEndpoint string `json:"sub_endpoint,omitempty"`
+
 	// stcp, sudp, xtcp
 	Sk         string   `json:"sk,omitempty"`
 	AllowUsers []string `json:"allow_users,omitempty"`
